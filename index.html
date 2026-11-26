@@ -490,6 +490,42 @@
             font-size: 11px;
             text-align: center;
         }
+
+        /* ==============================
+           STATISTICS & DATA
+           ============================== */
+        .stats-intro { color:#8296ad; font-size:13px; margin:-12px 0 22px; }
+        .stats-summary-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; margin-bottom:20px; }
+        .stats-card, .chart-card, .table-card { background:linear-gradient(145deg,#17283d,#122033); border:1px solid #293d54; border-radius:16px; padding:20px; }
+        .stats-card .stat-label { color:#8296ad; font-size:12px; margin-bottom:12px; }
+        .stats-card .stat-value { color:#eef5fc; font-size:26px; font-weight:650; }
+        .stats-card .stat-unit { color:#91a8bf; font-size:13px; margin-left:5px; }
+        .stats-card .stat-note { color:#71879f; font-size:11px; margin-top:8px; }
+        .chart-grid { display:grid; grid-template-columns:1fr 1fr; gap:18px; margin-bottom:20px; }
+        .chart-title { font-size:15px; margin-bottom:4px; }
+        .chart-subtitle { font-size:12px; color:#8094ab; margin-bottom:15px; }
+        .chart-wrap { position:relative; height:260px; width:100%; }
+        .chart-wrap canvas { width:100%; height:100%; display:block; }
+        .chart-empty { color:#6f849c; font-size:12px; text-align:center; padding-top:6px; }
+        .data-toolbar { display:flex; flex-wrap:wrap; align-items:end; justify-content:space-between; gap:12px; margin-bottom:16px; }
+        .filter-group { display:flex; flex-wrap:wrap; gap:10px; align-items:end; }
+        .filter-field { display:flex; flex-direction:column; gap:6px; color:#8196ad; font-size:11px; }
+        .filter-field input { color:#dce8f5; background:#0e1a29; border:1px solid #30445a; border-radius:9px; padding:9px 10px; font:inherit; }
+        .action-btn { border:1px solid #31516a; border-radius:9px; background:#1d354c; color:#dceaf7; padding:10px 13px; cursor:pointer; }
+        .action-btn:hover { background:#294964; }
+        .table-scroll { overflow-x:auto; }
+        .data-table { width:100%; border-collapse:collapse; min-width:520px; }
+        .data-table th,.data-table td { padding:12px 10px; text-align:left; border-bottom:1px solid rgba(139,164,191,.12); font-size:12px; }
+        .data-table th { color:#8196ad; font-weight:600; }
+        .data-table td { color:#c7d5e4; }
+        .empty-row td { text-align:center; padding:28px 12px; color:#71869e; }
+        .stats-meta { color:#72869d; font-size:11px; margin-top:12px; }
+        .data-state { display:inline-flex; align-items:center; gap:7px; color:#94a8bd; font-size:12px; }
+        .data-state-dot { width:8px;height:8px;border-radius:50%;background:#e1a448;display:inline-block; }
+        .data-state.live .data-state-dot { background:#43c78a; box-shadow:0 0 8px rgba(67,199,138,.25); }
+        @media(max-width:900px){ .stats-summary-grid{grid-template-columns:1fr 1fr;} .chart-grid{grid-template-columns:1fr;} }
+        @media(max-width:750px){ .stats-summary-grid{grid-template-columns:1fr;} .chart-wrap{height:230px;} .stats-card,.chart-card,.table-card{padding:17px;} }
+
         /* ==============================
    RESPONSIVE
    ============================== */
@@ -525,6 +561,7 @@
             }
             .nav {
                 display: flex;
+                flex-wrap: wrap;
                 gap: 8px;
             }
             .nav-item {
@@ -607,6 +644,10 @@
 
                 <div class="nav-item" onclick="showPage('control', this)">
                     ⌘ &nbsp; Kontrol Perahu
+                </div>
+
+                <div class="nav-item" onclick="showPage('stats', this)">
+                    ◷ &nbsp; Statistik &amp; Data
                 </div>
             </div>
 
@@ -808,6 +849,40 @@
 
             </div>
 
+
+            <!-- ================= STATISTICS & DATA ================= -->
+            <div class="section" id="stats">
+                <div class="header">
+                    <div>
+                        <h1>Statistik &amp; Data</h1>
+                        <p>Riwayat dan analisis hasil pengukuran sensor</p>
+                    </div>
+                    <div class="data-state" id="statsDataState"><span class="data-state-dot"></span><span>Menunggu data sensor</span></div>
+                </div>
+                <p class="stats-intro">Data suhu dan kekeruhan yang diterima dari ESP32 akan ditampilkan dan direkam di halaman ini.</p>
+                <div class="stats-summary-grid">
+                    <div class="stats-card"><div class="stat-label">Total Data Tersimpan</div><div class="stat-value" id="totalRecords">0<span class="stat-unit">data</span></div><div class="stat-note">Jumlah pembacaan sensor yang diterima</div></div>
+                    <div class="stats-card"><div class="stat-label">Suhu Terakhir</div><div class="stat-value" id="statsTemp">--<span class="stat-unit">°C</span></div><div class="stat-note" id="statsTempTime">Belum ada pembacaan</div></div>
+                    <div class="stats-card"><div class="stat-label">Kekeruhan Terakhir</div><div class="stat-value" id="statsTurbidity">--<span class="stat-unit">NTU</span></div><div class="stat-note" id="statsTurbidityTime">Belum ada pembacaan</div></div>
+                </div>
+                <div class="chart-grid">
+                    <div class="chart-card"><h3 class="chart-title">Grafik Suhu Air</h3><p class="chart-subtitle">Perubahan suhu berdasarkan waktu (°C)</p><div class="chart-wrap"><canvas id="temperatureChart" aria-label="Grafik suhu air"></canvas></div><div class="chart-empty" id="temperatureChartEmpty">Grafik akan tampil setelah data sensor diterima.</div></div>
+                    <div class="chart-card"><h3 class="chart-title">Grafik Kekeruhan Air</h3><p class="chart-subtitle">Perubahan kekeruhan berdasarkan waktu (NTU)</p><div class="chart-wrap"><canvas id="turbidityChart" aria-label="Grafik kekeruhan air"></canvas></div><div class="chart-empty" id="turbidityChartEmpty">Grafik akan tampil setelah data sensor diterima.</div></div>
+                </div>
+                <div class="table-card">
+                    <div class="data-toolbar">
+                        <div><h3 class="chart-title">Riwayat Pengukuran</h3><p class="chart-subtitle" style="margin:5px 0 0">Daftar data sensor berdasarkan waktu penerimaan</p></div>
+                        <div class="filter-group">
+                            <label class="filter-field">Dari tanggal<input type="date" id="filterStart"></label>
+                            <label class="filter-field">Sampai tanggal<input type="date" id="filterEnd"></label>
+                            <button class="action-btn" id="clearFilters" type="button">Reset Filter</button>
+                            <button class="action-btn" id="exportCsv" type="button">Export CSV</button>
+                        </div>
+                    </div>
+                    <div class="table-scroll"><table class="data-table"><thead><tr><th>No.</th><th>Waktu</th><th>Suhu (°C)</th><th>Kekeruhan (NTU)</th></tr></thead><tbody id="dataTableBody"><tr class="empty-row"><td colspan="4">Belum ada data sensor. Tabel akan terisi setelah ESP32 terhubung.</td></tr></tbody></table></div>
+                    <div class="stats-meta" id="tableMeta">Menampilkan 0 data</div>
+                </div>
+            </div>
             <div class="footer">
                 IoT Boat Monitor · Water Monitoring System
             </div>
@@ -917,8 +992,112 @@
 
         });
 
-        // Dashboard sensor belum terhubung ke ESP32.
-        // Nilai tetap "--" sampai data sensor aktual tersedia.
+        // Dashboard sensor belum terhubung ke ESP32. Nilai tetap "--" sampai data sensor aktual tersedia.
+
+        /* ==============================
+           STATISTICS PAGE (READY FOR SENSOR DATA)
+           ============================== */
+        // This page does not create sample measurements. Real values can be supplied
+        // later by MQTT/backend using updateSensorData({temperature, turbidity, timestamp}).
+        const sensorHistory = [];
+        const historyLimit = 3600; // client-side display buffer: up to 1 hour at 1 Hz
+        const statsDataState = document.getElementById('statsDataState');
+
+        function updateSensorData(payload) {
+            const temperature = Number(payload.temperature);
+            const turbidity = Number(payload.turbidity);
+            if (!Number.isFinite(temperature) || !Number.isFinite(turbidity)) return;
+            const timestamp = payload.timestamp ? new Date(payload.timestamp) : new Date();
+            if (Number.isNaN(timestamp.getTime())) return;
+            const record = { temperature, turbidity, timestamp };
+            sensorHistory.push(record);
+            if (sensorHistory.length > historyLimit) sensorHistory.shift();
+            document.getElementById('temperature').textContent = temperature.toFixed(1);
+            document.getElementById('turbidity').textContent = turbidity.toFixed(1);
+            document.getElementById('temperatureCategory').textContent = 'Data diterima';
+            document.getElementById('turbidityCategory').textContent = 'Data diterima';
+            document.getElementById('statsTemp').innerHTML = temperature.toFixed(1) + '<span class="stat-unit">°C</span>';
+            document.getElementById('statsTurbidity').innerHTML = turbidity.toFixed(1) + '<span class="stat-unit">NTU</span>';
+            document.getElementById('statsTempTime').textContent = 'Diterima ' + timestamp.toLocaleTimeString('id-ID');
+            document.getElementById('statsTurbidityTime').textContent = 'Diterima ' + timestamp.toLocaleTimeString('id-ID');
+            document.getElementById('totalRecords').innerHTML = sensorHistory.length + '<span class="stat-unit">data</span>';
+            statsDataState.classList.add('live');
+            statsDataState.querySelector('span:last-child').textContent = 'Data sensor diterima';
+            renderStats();
+        }
+
+        function getFilteredHistory() {
+            const start = document.getElementById('filterStart').value;
+            const end = document.getElementById('filterEnd').value;
+            return sensorHistory.filter(r => {
+                const day = r.timestamp.toISOString().slice(0,10);
+                return (!start || day >= start) && (!end || day <= end);
+            });
+        }
+
+        function drawLineChart(canvasId, data, field, unit, color) {
+            const canvas = document.getElementById(canvasId);
+            const empty = document.getElementById(canvasId + 'Empty');
+            const ctx = canvas.getContext('2d');
+            const rect = canvas.getBoundingClientRect();
+            const dpr = window.devicePixelRatio || 1;
+            canvas.width = Math.max(1, rect.width * dpr);
+            canvas.height = Math.max(1, rect.height * dpr);
+            ctx.scale(dpr, dpr);
+            const w = rect.width, h = rect.height;
+            ctx.clearRect(0,0,w,h);
+            if (!data.length) { empty.style.display = 'block'; return; }
+            empty.style.display = 'none';
+            const pad = {l:42,r:12,t:12,b:30};
+            const plotW=w-pad.l-pad.r, plotH=h-pad.t-pad.b;
+            let values=data.map(r=>r[field]);
+            let min=Math.min(...values), max=Math.max(...values);
+            if(min===max){min-=1;max+=1;}
+            const range=max-min;
+            // grid and y labels
+            ctx.font='11px Segoe UI'; ctx.fillStyle='#8094ab'; ctx.strokeStyle='rgba(137,161,187,.13)'; ctx.lineWidth=1;
+            for(let i=0;i<=4;i++){
+                const y=pad.t+plotH*i/4, val=max-range*i/4;
+                ctx.beginPath();ctx.moveTo(pad.l,y);ctx.lineTo(w-pad.r,y);ctx.stroke();
+                ctx.fillText(val.toFixed(field==='temperature'?1:0),3,y+4);
+            }
+            const xAt=i=>pad.l+(data.length===1?plotW/2:plotW*i/(data.length-1));
+            const yAt=v=>pad.t+plotH*(max-v)/range;
+            ctx.strokeStyle=color;ctx.lineWidth=2;ctx.beginPath();
+            data.forEach((r,i)=>{const x=xAt(i),y=yAt(r[field]); if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);});ctx.stroke();
+            if(data.length<40){data.forEach((r,i)=>{ctx.beginPath();ctx.arc(xAt(i),yAt(r[field]),2.8,0,Math.PI*2);ctx.fillStyle=color;ctx.fill();});}
+            const first=data[0].timestamp, last=data[data.length-1].timestamp;
+            ctx.fillStyle='#8094ab';ctx.font='10px Segoe UI';
+            ctx.fillText(first.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit',second:'2-digit'}),pad.l,h-8);
+            const label=last.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+            const tw=ctx.measureText(label).width;ctx.fillText(label,w-pad.r-tw,h-8);
+        }
+
+        function renderStats() {
+            const filtered = getFilteredHistory();
+            drawLineChart('temperatureChart', filtered, 'temperature', '°C', '#ffb56f');
+            drawLineChart('turbidityChart', filtered, 'turbidity', 'NTU', '#58c7e5');
+            const tbody=document.getElementById('dataTableBody');
+            if(!filtered.length){tbody.innerHTML='<tr class="empty-row"><td colspan="4">Tidak ada data pada rentang tanggal ini.</td></tr>';}
+            else {
+                tbody.innerHTML=filtered.slice().reverse().map((r,i)=>`<tr><td>${filtered.length-i}</td><td>${r.timestamp.toLocaleString('id-ID')}</td><td>${r.temperature.toFixed(2)}</td><td>${r.turbidity.toFixed(2)}</td></tr>`).join('');
+            }
+            document.getElementById('tableMeta').textContent=`Menampilkan ${filtered.length} dari ${sensorHistory.length} data (buffer lokal)`;
+            document.getElementById('totalRecords').innerHTML=sensorHistory.length+'<span class="stat-unit">data</span>';
+        }
+        document.getElementById('filterStart').addEventListener('change',renderStats);
+        document.getElementById('filterEnd').addEventListener('change',renderStats);
+        document.getElementById('clearFilters').addEventListener('click',()=>{document.getElementById('filterStart').value='';document.getElementById('filterEnd').value='';renderStats();});
+        document.getElementById('exportCsv').addEventListener('click',()=>{
+            const data=getFilteredHistory();
+            if(!data.length){alert('Belum ada data untuk diekspor.');return;}
+            const rows=[['No','Waktu','Suhu (C)','Kekeruhan (NTU)'],...data.map((r,i)=>[i+1,r.timestamp.toLocaleString('id-ID'),r.temperature,r.turbidity])];
+            const csv='\ufeff'+rows.map(row=>row.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(',')).join('\r\n');
+            const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob);
+            const a=document.createElement('a');a.href=url;a.download='iot-boat-monitor-data.csv';a.click();URL.revokeObjectURL(url);
+        });
+        window.addEventListener('resize',()=>{if(document.getElementById('stats').classList.contains('active'))renderStats();});
+        // Future MQTT/backend integration should call updateSensorData() with actual sensor readings.
     </script>
 
 </body>
