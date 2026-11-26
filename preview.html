@@ -1,0 +1,629 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IoT Boat Monitor</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: "Segoe UI", sans-serif;
+}
+
+body {
+    background: #0b1421;
+    color: #e8eef7;
+    min-height: 100vh;
+}
+
+.app {
+    display: flex;
+    min-height: 100vh;
+}
+
+.sidebar {
+    width: 240px;
+    background: #111e2e;
+    border-right: 1px solid #223349;
+    padding: 25px 18px;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 38px;
+}
+
+.logo {
+    width: 43px;
+    height: 43px;
+    background: #173b52;
+    border-radius: 13px;
+    display: grid;
+    place-items: center;
+    font-size: 22px;
+}
+
+.brand h2 {
+    font-size: 17px;
+}
+
+.brand small {
+    color: #8496ab;
+    font-size: 11px;
+}
+
+.nav-title {
+    font-size: 11px;
+    color: #72869e;
+    margin: 20px 10px 10px;
+    letter-spacing: 1px;
+}
+
+.nav-item {
+    padding: 13px;
+    margin-bottom: 8px;
+    border-radius: 10px;
+    color: #91a4ba;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.nav-item:hover,
+.nav-item.active {
+    background: #1c3047;
+    color: #62c9df;
+}
+
+.main {
+    flex: 1;
+    padding: 32px;
+    max-width: 1400px;
+}
+
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 30px;
+}
+
+.header h1 {
+    font-size: 25px;
+    margin-bottom: 6px;
+}
+
+.header p {
+    color: #8093a9;
+    font-size: 14px;
+}
+
+.connection {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 14px;
+    border: 1px solid #29394c;
+    border-radius: 20px;
+    color: #96a8bd;
+    font-size: 12px;
+}
+
+.dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #e5a53c;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+}
+
+.card {
+    background: #142235;
+    border: 1px solid #23364c;
+    border-radius: 16px;
+    padding: 24px;
+}
+
+.sensor-card {
+    min-height: 205px;
+}
+
+.card-top {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 22px;
+}
+
+.sensor-icon {
+    width: 45px;
+    height: 45px;
+    border-radius: 12px;
+    display: grid;
+    place-items: center;
+    font-size: 22px;
+}
+
+.blue {
+    background: #18384f;
+}
+
+.orange {
+    background: #473426;
+}
+
+.card-top h3 {
+    font-size: 15px;
+    font-weight: 500;
+}
+
+.card-top small {
+    display: block;
+    color: #8195ad;
+    margin-top: 4px;
+}
+
+.value {
+    font-size: 36px;
+    font-weight: 600;
+    margin-bottom: 12px;
+}
+
+.unit {
+    font-size: 16px;
+    color: #95a9bf;
+}
+
+.category {
+    color: #91a6bc;
+    font-size: 13px;
+}
+
+.quality {
+    grid-column: 1 / -1;
+    min-height: 135px;
+}
+
+.quality h3 {
+    font-size: 14px;
+    color: #91a6bc;
+    margin-bottom: 14px;
+}
+
+.quality-result {
+    font-size: 22px;
+    font-weight: 600;
+    margin-bottom: 8px;
+}
+
+.quality-desc {
+    color: #879ab0;
+    font-size: 13px;
+}
+
+.section {
+    display: none;
+}
+
+.section.active {
+    display: block;
+}
+
+.control-card {
+    margin-top: 20px;
+}
+
+.control-header {
+    margin-bottom: 24px;
+}
+
+.control-header h2 {
+    font-size: 18px;
+    margin-bottom: 8px;
+}
+
+.control-header p {
+    font-size: 13px;
+    color: #8396ad;
+}
+
+.pad {
+    width: 280px;
+    max-width: 100%;
+    margin: auto;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+.control-btn {
+    height: 78px;
+    border: 1px solid #30465e;
+    border-radius: 15px;
+    background: #21364e;
+    color: white;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    cursor: pointer;
+    transition: .15s;
+    touch-action: none;
+}
+
+.control-btn:hover {
+    background: #2d4965;
+}
+
+.control-btn:active,
+.control-btn.pressed {
+    background: #36738a;
+    transform: scale(.96);
+}
+
+.control-btn .arrow {
+    font-size: 27px;
+    line-height: 28px;
+}
+
+.control-btn span:last-child {
+    font-size: 11px;
+    letter-spacing: .6px;
+}
+
+.stop-btn {
+    background: #873636;
+    border-color: #a34949;
+}
+
+.stop-btn:hover,
+.stop-btn.pressed {
+    background: #b74343;
+}
+
+.empty {
+    visibility: hidden;
+}
+
+.control-status {
+    margin-top: 24px;
+    text-align: center;
+    padding: 13px;
+    border-radius: 10px;
+    background: #101d2c;
+    color: #91a4b9;
+    font-size: 13px;
+}
+
+.control-status strong {
+    color: #e6edf6;
+}
+
+.footer {
+    margin-top: 30px;
+    color: #60748c;
+    font-size: 11px;
+    text-align: center;
+}
+
+@media(max-width: 750px) {
+    .app {
+        flex-direction: column;
+    }
+
+    .sidebar {
+        width: 100%;
+        padding: 15px;
+        border-right: none;
+        border-bottom: 1px solid #223349;
+    }
+
+    .brand {
+        margin-bottom: 14px;
+    }
+
+    .nav-title {
+        display: none;
+    }
+
+    .nav {
+        display: flex;
+        gap: 8px;
+    }
+
+    .nav-item {
+        margin: 0;
+        padding: 10px 14px;
+        font-size: 13px;
+    }
+
+    .main {
+        padding: 22px 16px;
+    }
+
+    .header h1 {
+        font-size: 21px;
+    }
+
+    .grid {
+        grid-template-columns: 1fr;
+        gap: 14px;
+    }
+
+    .quality {
+        grid-column: auto;
+    }
+
+    .sensor-card {
+        min-height: 180px;
+    }
+
+    .value {
+        font-size: 32px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+    <aside class="sidebar">
+        <div class="brand">
+            <div class="logo">⛵</div>
+            <div>
+                <h2>IoT Boat Monitor</h2>
+                <small>Water Monitoring System</small>
+            </div>
+        </div>
+
+        <div class="nav-title">MENU</div>
+
+        <div class="nav">
+            <div class="nav-item active" onclick="showPage('dashboard', this)">
+                ◫ &nbsp; Dashboard
+            </div>
+
+            <div class="nav-item" onclick="showPage('control', this)">
+                ⌘ &nbsp; Kontrol Perahu
+            </div>
+        </div>
+    </aside>
+
+    <main class="main">
+
+        <!-- DASHBOARD -->
+        <div class="section active" id="dashboard">
+
+            <div class="header">
+                <div>
+                    <h1>Dashboard Monitoring</h1>
+                    <p>Monitoring kondisi perairan secara langsung</p>
+                </div>
+
+                <div class="connection">
+                    <span class="dot" id="connectionDot"></span>
+                    <span id="connectionText">Menunggu ESP32</span>
+                </div>
+            </div>
+
+            <div class="grid">
+
+                <!-- TURBIDITY -->
+                <div class="card sensor-card">
+                    <div class="card-top">
+                        <div class="sensor-icon blue">〰</div>
+                        <div>
+                            <h3>Kekeruhan Air</h3>
+                            <small>Turbidity Sensor</small>
+                        </div>
+                    </div>
+
+                    <div class="value">
+                        <span id="turbidity">--</span>
+                        <span class="unit">NTU</span>
+                    </div>
+
+                    <div class="category">
+                        Kategori: <span id="turbidityCategory">--</span>
+                    </div>
+                </div>
+
+                <!-- TEMPERATURE -->
+                <div class="card sensor-card">
+                    <div class="card-top">
+                        <div class="sensor-icon orange">♨</div>
+                        <div>
+                            <h3>Suhu Air</h3>
+                            <small>DS18B20</small>
+                        </div>
+                    </div>
+
+                    <div class="value">
+                        <span id="temperature">--</span>
+                        <span class="unit">°C</span>
+                    </div>
+
+                    <div class="category">
+                        Kategori: <span id="temperatureCategory">--</span>
+                    </div>
+                </div>
+
+                <!-- OVERALL RESULT -->
+                <div class="card quality">
+                    <h3>Penilaian Kualitas Air</h3>
+
+                    <div class="quality-result" id="qualityResult">
+                        Menunggu pengukuran
+                    </div>
+
+                    <div class="quality-desc" id="qualityDesc">
+                        Data suhu dan kekeruhan akan ditampilkan setelah ESP32 terhubung.
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- BOAT CONTROL -->
+        <div class="section" id="control">
+
+            <div class="header">
+                <div>
+                    <h1>Kontrol Perahu</h1>
+                    <p>Kendalikan pergerakan perahu melalui perangkat ini</p>
+                </div>
+            </div>
+
+            <div class="card control-card">
+
+                <div class="control-header">
+                    <h2>Kontrol Arah</h2>
+                    <p>Tekan dan tahan tombol untuk menggerakkan perahu.</p>
+                </div>
+
+                <div class="pad">
+
+                    <div class="empty"></div>
+
+                    <button class="control-btn" data-command="forward">
+                        <span class="arrow">↑</span>
+                        <span>MAJU</span>
+                    </button>
+
+                    <div class="empty"></div>
+
+                    <button class="control-btn" data-command="left">
+                        <span class="arrow">←</span>
+                        <span>KIRI</span>
+                    </button>
+
+                    <button class="control-btn stop-btn" data-command="stop">
+                        <span class="arrow">■</span>
+                        <span>STOP</span>
+                    </button>
+
+                    <button class="control-btn" data-command="right">
+                        <span class="arrow">→</span>
+                        <span>KANAN</span>
+                    </button>
+
+            <div class="empty"></div>
+
+                    <button class="control-btn" data-command="backward">
+                        <span class="arrow">↓</span>
+                        <span>MUNDUR</span>
+                    </button>
+
+                    <div class="empty"></div>
+
+                </div>
+
+                <div class="control-status" id="controlStatus">
+                    Status perintah: <strong>Berhenti</strong>
+                </div>
+
+            </div>
+        </div>
+
+        <div class="footer">
+            IoT Boat Monitor · Water Monitoring System
+        </div>
+
+    </main>
+</div>
+
+<script>
+function showPage(page, element) {
+    document.querySelectorAll('.section').forEach(section => {
+        section.classList.remove('active');
+    });
+
+    document.getElementById(page).classList.add('active');
+
+    document.querySelectorAll('.nav-item').forEach(item => {
+        item.classList.remove('active');
+    });
+
+    element.classList.add('active');
+}
+
+// Tampilan kontrol (belum terhubung ke ESP32)
+const buttons = document.querySelectorAll('.control-btn');
+const controlStatus = document.getElementById('controlStatus');
+
+let currentCommand = 'stop';
+
+function setCommand(command) {
+    currentCommand = command;
+
+    buttons.forEach(button => {
+        button.classList.remove('pressed');
+    });
+
+    const activeButton = document.querySelector(
+        `[data-command="${command}"]`
+    );
+
+    if (activeButton) activeButton.classList.add('pressed');
+
+    const labels = {
+        forward: 'Maju',
+        backward: 'Mundur',
+        left: 'Belok kiri',
+        right: 'Belok kanan',
+        stop: 'Berhenti'
+    };
+
+    controlStatus.innerHTML =
+        'Status perintah: <strong>' + labels[command] + '</strong>';
+}
+
+buttons.forEach(button => {
+    const command = button.dataset.command;
+
+    if (command === 'stop') {
+        button.addEventListener('click', () => {
+            setCommand('stop');
+        });
+        return;
+    }
+
+    button.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        button.setPointerCapture(e.pointerId);
+        setCommand(command);
+    });
+
+    function release() {
+        if (currentCommand === command) {
+            setCommand('stop');
+        }
+    }
+
+    button.addEventListener('pointerup', release);
+    button.addEventListener('pointercancel', release);
+    button.addEventListener('lostpointercapture', release);
+});
+
+// Data sensor belum dihubungkan ke ESP32.
+// Dashboard sengaja menampilkan "--" agar tidak menggunakan data palsu.
+</script>
+
+</body>
+</html>
