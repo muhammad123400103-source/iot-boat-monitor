@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IoT Boat Monitor</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Segoe UI", sans-serif;
+        }
+        
+        body {
+            background: #0b1421;
+            color: #e8eef7;
+            min-height: 100vh;
+        }
+        
+        button {
+            font: inherit;
+        }
+        
+        .app {
+            display: flex;
+            min-height: 100vh;
+        }
+        /* SIDEBAR */
+        
+        .sidebar {
+            width: 240px;
+            flex-shrink: 0;
+            background: #111e2e;
+            border-right: 1px solid #223349;
+            padding: 25px 18px;
+        }
+        
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 38px;
+        }
+        
+        .logo {
+            width: 43px;
+            height: 43px;
+            background: #173b52;
+            border: 1px solid #28526c;
+            border-radius: 13px;
+            display: grid;
+            place-items: center;
+            font-size: 22px;
+        }
+        
+        .brand h2 {
+            font-size: 17px;
+            font-weight: 600;
+        }
+        
+        .brand small {
+            color: #8496ab;
+            font-size: 11px;
+            display: block;
+            margin-top: 3px;
+        }
+        
+        .nav-title {
+            font-size: 11px;
+            color: #72869e;
+            margin: 20px 10px 10px;
+            letter-spacing: 1px;
+        }
+        
+        .nav-item {
+            padding: 13px;
+            margin-bottom: 8px;
+            border-radius: 10px;
+            color: #91a4ba;
+            cursor: pointer;
+            transition: .2s;
+            user-select: none;
+        }
+        
+        .nav-item:hover,
+        .nav-item.active {
+            background: #1c3047;
+            color: #62c9df;
+        }
+        /* MAIN */
+        
+        .main {
+            flex: 1;
+            min-width: 0;
+            padding: 32px;
+            max-width: 1400px;
+        }
+        
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        
+        .header h1 {
+            font-size: 25px;
+            margin-bottom: 6px;
+        }
+        
+        .header p {
+            color: #8093a9;
+            font-size: 14px;
+        }
+        /* CONNECTION */
+        
+        .connection {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 14px;
+            border: 1px solid #29394c;
+            border-radius: 20px;
+            color: #96a8bd;
+            font-size: 12px;
+            white-space: nowrap;
+        }
+        
+        .dot {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background: #e5a53c;
+        }
+        /* PAGE NAVIGATION */
+        
+        .section {
+            display: none;
+        }
+        
+        .section.active {
+            display: block;
+        }
+        /* ==============================
+   DASHBOARD
+   ============================== */
+        
+        .dash-header {
+            margin-bottom: 28px;
+        }
+        
+        .dash-header h1 {
+            font-size: 27px;
+            letter-spacing: -0.5px;
+        }
+        
+        .dash-header p {
+            margin-top: 7px;
+        }
+        /* SENSOR GRID */
+        
+        .sensor-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 22px;
+        }
+        /* SENSOR PANELS */
+        
+        .sensor-panel {
+            position: relative;
+            overflow: hidden;
+            min-height: 238px;
+            padding: 26px;
+            border-radius: 18px;
+            border: 1px solid #293d54;
+            background: linear-gradient(145deg, #17283d, #122033 75%);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, .12);
+        }
+        
+        .sensor-panel>*:not(.panel-decoration) {
+            position: relative;
+            z-index: 2;
+        }
+        
+        .sensor-heading {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+        
+        .sensor-symbol {
+            width: 48px;
+            height: 48px;
+            border-radius: 15px;
+            display: grid;
+            place-items: center;
+        }
+        
+        .sensor-symbol svg {
+            width: 26px;
+            height: 26px;
+        }
+        
+        .turbidity-symbol {
+            color: #58c7e5;
+            background: rgba(50, 158, 195, .14);
+            border: 1px solid rgba(74, 186, 220, .18);
+        }
+        
+        .temperature-symbol {
+            color: #ffb56f;
+            background: rgba(239, 145, 71, .13);
+            border: 1px solid rgba(239, 145, 71, .18);
+        }
+        
+        .sensor-heading h3 {
+            font-size: 15px;
+            font-weight: 600;
+            color: #e5edf7;
+        }
+        
+        .sensor-subtitle {
+            display: block;
+            margin-top: 5px;
+            font-size: 12px;
+            color: #8195ad;
+        }
+        /* SENSOR VALUE */
+        
+        .sensor-reading {
+            display: flex;
+            align-items: baseline;
+            gap: 9px;
+            margin-top: 26px;
+            margin-bottom: 20px;
+        }
+        
+        .sensor-reading>span:first-child {
+            font-size: 43px;
+            font-weight: 650;
+            letter-spacing: -1.5px;
+            line-height: 1;
+            color: #f2f6fb;
+        }
+        
+        .reading-unit {
+            font-size: 15px;
+            color: #92a8bf;
+            font-weight: 500;
+        }
+        /* CATEGORY */
+        
+        .sensor-bottom {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-top: 1px solid rgba(139, 164, 191, .12);
+            padding-top: 16px;
+        }
+        
+        .category-label {
+            font-size: 12px;
+            color: #8195ac;
+        }
+        
+        .category-value {
+            font-size: 12px;
+            font-weight: 600;
+            color: #b7c8da;
+        }
+        /* PANEL DECORATION */
+        
+        .panel-decoration {
+            position: absolute;
+            pointer-events: none;
+            border-radius: 50%;
+            z-index: 1;
+        }
+        
+        .turbidity-decoration {
+            width: 190px;
+            height: 190px;
+            right: -70px;
+            top: 45px;
+            border: 1px solid rgba(63, 173, 213, .08);
+            background: radial-gradient( circle, rgba(50, 154, 198, .09), rgba(50, 154, 198, .015) 70%, transparent);
+        }
+        
+        .temperature-decoration {
+            width: 190px;
+            height: 190px;
+            right: -70px;
+            top: 45px;
+            border: 1px solid rgba(242, 162, 91, .08);
+            background: radial-gradient( circle, rgba(238, 151, 78, .08), rgba(238, 151, 78, .015) 70%, transparent);
+        }
+        /* WATER QUALITY SUMMARY */
+        
+        .water-summary {
+            margin-top: 23px;
+            padding: 25px 28px;
+            border-radius: 18px;
+            border: 1px solid #293d54;
+            background: linear-gradient(110deg, #16283c, #142337);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+        }
+        
+        .summary-left {
+            display: flex;
+            align-items: center;
+            gap: 17px;
+        }
+        
+        .summary-icon {
+            width: 53px;
+            height: 53px;
+            flex-shrink: 0;
+            display: grid;
+            place-items: center;
+            border-radius: 16px;
+            background: rgba(65, 158, 192, .12);
+            color: #63c3df;
+            border: 1px solid rgba(65, 158, 192, .16);
+        }
+        
+        .summary-icon svg {
+            width: 28px;
+            height: 28px;
+        }
+        
+        .summary-label {
+            display: block;
+            font-size: 10px;
+            letter-spacing: 1.5px;
+            color: #6f91aa;
+            margin-bottom: 8px;
+        }
+        
+        .summary-left h2 {
+            font-size: 17px;
+            font-weight: 600;
+            color: #e6eef7;
+        }
+        
+        .summary-left p {
+            margin-top: 7px;
+            font-size: 12px;
+            color: #849ab1;
+            line-height: 1.6;
+            max-width: 420px;
+        }
+        
+        .summary-result {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 13px 17px;
+            border-radius: 12px;
+            background: #1c3046;
+            border: 1px solid #30465c;
+            color: #b9c9da;
+            font-size: 13px;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+        
+        .result-indicator {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background: #e1a448;
+            box-shadow: 0 0 10px rgba(225, 164, 72, .18);
+        }
+        /* ==============================
+   BOAT CONTROL
+   ============================== */
+        
+        .control-card {
+            margin-top: 20px;
+            background: #142235;
+            border: 1px solid #23364c;
+            border-radius: 16px;
+            padding: 24px;
+        }
+        
+        .control-header {
+            margin-bottom: 24px;
+        }
+        
+        .control-header h2 {
+            font-size: 18px;
+            margin-bottom: 8px;
+        }
+        
+        .control-header p {
+            font-size: 13px;
+            color: #8396ad;
+        }
+        /* DIRECTION PAD */
+        
+        .pad {
+            width: 280px;
+            max-width: 100%;
+            margin: auto;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        
+        .control-btn {
+            height: 78px;
+            border: 1px solid #30465e;
+            border-radius: 15px;
+            background: #21364e;
+            color: white;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            cursor: pointer;
+            transition: .15s;
+            touch-action: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        .control-btn:hover {
+            background: #2d4965;
+        }
+        
+        .control-btn:active,
+        .control-btn.pressed {
+            background: #36738a;
+            transform: scale(.96);
+        }
+        
+        .control-btn .arrow {
+            font-size: 27px;
+            line-height: 28px;
+        }
+        
+        .control-btn span:last-child {
+            font-size: 11px;
+            letter-spacing: .6px;
+        }
+        
+        .stop-btn {
+            background: #873636;
+            border-color: #a34949;
+        }
+        
+        .stop-btn:hover,
+        .stop-btn.pressed {
+            background: #b74343;
+        }
+        
+        .empty {
+            visibility: hidden;
+        }
+        /* COMMAND STATUS */
+        
+        .control-status {
+            margin-top: 24px;
+            text-align: center;
+            padding: 13px;
+            border-radius: 10px;
+            background: #101d2c;
+            color: #91a4b9;
+            font-size: 13px;
+        }
+        
+        .control-status strong {
+            color: #e6edf6;
+        }
+        /* FOOTER */
+        
+        .footer {
+            margin-top: 30px;
+            color: #60748c;
+            font-size: 11px;
+            text-align: center;
+        }
+        /* ==============================
+   RESPONSIVE
+   ============================== */
+        
+        @media (max-width: 900px) {
+            .sensor-panel {
+                padding: 22px;
+            }
+            .water-summary {
+                align-items: flex-start;
+            }
+            .summary-result {
+                white-space: normal;
+                text-align: center;
+            }
+        }
+        
+        @media (max-width: 750px) {
+            .app {
+                flex-direction: column;
+            }
+            .sidebar {
+                width: 100%;
+                padding: 15px;
+                border-right: none;
+                border-bottom: 1px solid #223349;
+            }
+            .brand {
+                margin-bottom: 14px;
+            }
+            .nav-title {
+                display: none;
+            }
+            .nav {
+                display: flex;
+                gap: 8px;
+            }
+            .nav-item {
+                margin: 0;
+                padding: 10px 14px;
+                font-size: 13px;
+            }
+            .main {
+                padding: 22px 16px;
+            }
+            .header h1 {
+                font-size: 21px;
+            }
+            .dash-header h1 {
+                font-size: 22px;
+            }
+            .sensor-grid {
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+            .sensor-panel {
+                min-height: 215px;
+            }
+            .sensor-reading>span:first-child {
+                font-size: 38px;
+            }
+            .water-summary {
+                flex-direction: column;
+                padding: 22px;
+                gap: 20px;
+            }
+            .summary-left {
+                align-items: flex-start;
+            }
+            .summary-result {
+                width: 100%;
+                justify-content: center;
+            }
+            .quality {
+                grid-column: auto;
+            }
+        }
+        
+        @media (max-width: 400px) {
+            .connection {
+                padding: 8px 10px;
+                font-size: 11px;
+            }
+            .sensor-panel {
+                padding: 20px;
+            }
+            .summary-left h2 {
+                font-size: 15px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="app">
+
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+
+            <div class="brand">
+                <div class="logo">⛵</div>
+                <div>
+                    <h2>IoT Boat Monitor</h2>
+                    <small>Water Monitoring System</small>
+                </div>
+            </div>
+
+            <div class="nav-title">MENU</div>
+
+            <div class="nav">
+                <div class="nav-item active" onclick="showPage('dashboard', this)">
+                    ◫ &nbsp; Dashboard
+                </div>
+
+                <div class="nav-item" onclick="showPage('control', this)">
+                    ⌘ &nbsp; Kontrol Perahu
+                </div>
+            </div>
+
+        </aside>
+
+        <!-- MAIN CONTENT -->
+        <main class="main">
+
+            <!-- ================= DASHBOARD ================= -->
+            <div class="section active" id="dashboard">
+
+                <div class="header dash-header">
+                    <div>
+                        <h1>Dashboard Monitoring</h1>
+                        <p>Pemantauan kondisi perairan secara real-time</p>
+                    </div>
+
+                    <div class="connection" id="connectionBadge">
+                        <span class="dot" id="connectionDot"></span>
+                        <span id="connectionText">Menunggu ESP32</span>
+                    </div>
+                </div>
+
+                <div class="sensor-grid">
+
+                    <!-- TURBIDITY -->
+                    <div class="sensor-panel turbidity-panel">
+
+                        <div class="sensor-heading">
+                            <div class="sensor-symbol turbidity-symbol">
+                                <svg viewBox="0 0 24 24" fill="none">
+                                <path d="M3 8C5 6 7 10 9 8S13 6 15 8S19 10 21 8"
+                                      stroke="currentColor" stroke-width="1.8"
+                                      stroke-linecap="round"/>
+                                <path d="M3 13C5 11 7 15 9 13S13 11 15 13S19 15 21 13"
+                                      stroke="currentColor" stroke-width="1.8"
+                                      stroke-linecap="round"/>
+                                <path d="M3 18C5 16 7 20 9 18S13 16 15 18S19 20 21 18"
+                                      stroke="currentColor" stroke-width="1.8"
+                                      stroke-linecap="round"/>
+                            </svg>
+                            </div>
+
+                            <div>
+                                <h3>Kekeruhan Air</h3>
+                                <span class="sensor-subtitle">Turbidity</span>
+                            </div>
+                        </div>
+
+                        <div class="sensor-reading">
+                            <span id="turbidity">--</span>
+                            <span class="reading-unit">NTU</span>
+                        </div>
+
+                        <div class="sensor-bottom">
+                            <span class="category-label">Kategori</span>
+                            <span class="category-value" id="turbidityCategory">
+                            Menunggu data
+                        </span>
+                        </div>
+
+                        <div class="panel-decoration turbidity-decoration"></div>
+                    </div>
+
+                    <!-- TEMPERATURE -->
+                    <div class="sensor-panel temperature-panel">
+
+                        <div class="sensor-heading">
+                            <div class="sensor-symbol temperature-symbol">
+                                <svg viewBox="0 0 24 24" fill="none">
+                                <path d="M14 14.76V5a2 2 0 0 0-4 0v9.76a4 4 0 1 0 4 0Z"
+                                      stroke="currentColor" stroke-width="1.8"
+                                      stroke-linecap="round" stroke-linejoin="round"/>
+                                <path d="M12 8v9"
+                                      stroke="currentColor"
+                                      stroke-width="2"
+                                      stroke-linecap="round"/>
+                                <circle cx="12" cy="18" r="1.8" fill="currentColor"/>
+                            </svg>
+                            </div>
+
+                            <div>
+                                <h3>Suhu Air</h3>
+                                <span class="sensor-subtitle">Water Temperature</span>
+                            </div>
+                        </div>
+
+                        <div class="sensor-reading">
+                            <span id="temperature">--</span>
+                            <span class="reading-unit">°C</span>
+                        </div>
+
+                        <div class="sensor-bottom">
+                            <span class="category-label">Kategori</span>
+                            <span class="category-value" id="temperatureCategory">
+                            Menunggu data
+                        </span>
+                        </div>
+
+                        <div class="panel-decoration temperature-decoration"></div>
+                    </div>
+
+                </div>
+
+                <!-- WATER QUALITY SUMMARY -->
+                <div class="water-summary">
+
+                    <div class="summary-left">
+
+                        <div class="summary-icon">
+                            <svg viewBox="0 0 24 24" fill="none">
+                            <path d="M12 3C12 3 5.5 11 5.5 15.2a6.5 6.5 0 0 0 13 0C18.5 11 12 3 12 3Z"
+                                  stroke="currentColor" stroke-width="1.7"
+                                  stroke-linejoin="round"/>
+                            <path d="M9 16.5c.5 1.2 1.4 1.8 2.8 2"
+                                  stroke="currentColor" stroke-width="1.7"
+                                  stroke-linecap="round"/>
+                        </svg>
+                        </div>
+
+                        <div>
+                            <span class="summary-label">HASIL PEMANTAUAN</span>
+                            <h2>Penilaian Kualitas Air</h2>
+                            <p id="qualityDesc">
+                                Hasil penilaian akan ditampilkan setelah pengukuran tersedia.
+                            </p>
+                        </div>
+
+                    </div>
+
+                    <div class="summary-result" id="qualityResult">
+                        <span class="result-indicator"></span>
+                        <span>Menunggu Pengukuran</span>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- ================= BOAT CONTROL ================= -->
+            <div class="section" id="control">
+
+                <div class="header">
+                    <div>
+                        <h1>Kontrol Perahu</h1>
+                        <p>Kendalikan pergerakan perahu melalui perangkat ini</p>
+                    </div>
+                </div>
+
+                <div class="card control-card">
+
+                    <div class="control-header">
+                        <h2>Kontrol Arah</h2>
+                        <p>Tekan dan tahan tombol untuk menggerakkan perahu.</p>
+                    </div>
+
+                    <div class="pad">
+
+                        <div class="empty"></div>
+
+                        <button class="control-btn" data-command="forward">
+                        <span class="arrow">↑</span>
+                        <span>MAJU</span>
+                    </button>
+
+                        <div class="empty"></div>
+
+                        <button class="control-btn" data-command="left">
+                        <span class="arrow">←</span>
+                        <span>KIRI</span>
+                    </button>
+
+                        <button class="control-btn stop-btn" data-command="stop">
+                        <span class="arrow">■</span>
+                        <span>STOP</span>
+                    </button>
+
+                        <button class="control-btn" data-command="right">
+                        <span class="arrow">→</span>
+                        <span>KANAN</span>
+                    </button>
+
+                        <div class="empty"></div>
+
+                        <button class="control-btn" data-command="backward">
+                        <span class="arrow">↓</span>
+                        <span>MUNDUR</span>
+                    </button>
+
+                        <div class="empty"></div>
+
+                    </div>
+
+                    <div class="control-status" id="controlStatus">
+                        Status perintah: <strong>Berhenti</strong>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="footer">
+                IoT Boat Monitor · Water Monitoring System
+            </div>
+
+        </main>
+
+    </div>
+
+    <script>
+        /* ==============================
+           NAVIGATION
+           ============================== */
+
+        function showPage(page, element) {
+
+            document.querySelectorAll('.section').forEach(section => {
+                section.classList.remove('active');
+            });
+
+            document.getElementById(page).classList.add('active');
+
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.remove('active');
+            });
+
+            element.classList.add('active');
+        }
+
+        /* ==============================
+           BOAT CONTROL UI
+           ============================== */
+
+        /* Catatan:
+           Ini masih simulasi tampilan perintah.
+           Belum mengirim perintah ke ESP32.
+        */
+
+        const buttons = document.querySelectorAll('.control-btn');
+        const controlStatus = document.getElementById('controlStatus');
+
+        let currentCommand = 'stop';
+
+        const labels = {
+            forward: 'Maju',
+            backward: 'Mundur',
+            left: 'Belok kiri',
+            right: 'Belok kanan',
+            stop: 'Berhenti'
+        };
+
+        function setCommand(command) {
+
+            currentCommand = command;
+
+            buttons.forEach(button => {
+                button.classList.remove('pressed');
+            });
+
+            const activeButton = document.querySelector(
+                `[data-command="${command}"]`
+            );
+
+            if (activeButton) {
+                activeButton.classList.add('pressed');
+            }
+
+            controlStatus.innerHTML =
+                'Status perintah: <strong>' + labels[command] + '</strong>';
+        }
+
+        buttons.forEach(button => {
+
+            const command = button.dataset.command;
+
+            // STOP button
+            if (command === 'stop') {
+
+                button.addEventListener('click', () => {
+                    setCommand('stop');
+                });
+
+                return;
+            }
+
+            // Press and hold
+            button.addEventListener('pointerdown', (e) => {
+
+                e.preventDefault();
+
+                if (button.setPointerCapture) {
+                    button.setPointerCapture(e.pointerId);
+                }
+
+                setCommand(command);
+            });
+
+            // Release button
+            function release() {
+                if (currentCommand === command) {
+                    setCommand('stop');
+                }
+            }
+
+            button.addEventListener('pointerup', release);
+            button.addEventListener('pointercancel', release);
+            button.addEventListener('lostpointercapture', release);
+
+        });
+
+        // Dashboard sensor belum terhubung ke ESP32.
+        // Nilai tetap "--" sampai data sensor aktual tersedia.
+    </script>
+
+</body>
+
+</html>
